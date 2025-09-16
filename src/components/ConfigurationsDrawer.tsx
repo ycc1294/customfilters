@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Settings, ChevronUp, ChevronDown, Database, Users, FileText, Shield, Bell, Palette } from 'lucide-react';
+import { CustomFiltersView } from './CustomFiltersView';
 
 interface ConfigurationsDrawerProps {
   isOpen: boolean;
@@ -8,6 +9,7 @@ interface ConfigurationsDrawerProps {
 
 export const ConfigurationsDrawer: React.FC<ConfigurationsDrawerProps> = ({ isOpen, onToggle }) => {
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [showCustomFilters, setShowCustomFilters] = useState(false);
 
   const configSections = [
     {
@@ -26,7 +28,7 @@ export const ConfigurationsDrawer: React.FC<ConfigurationsDrawerProps> = ({ isOp
       id: 'documents',
       title: 'Document Templates',
       icon: FileText,
-      items: ['Template Library', 'Custom Fields', 'Approval Workflows', 'Version Control']
+      items: ['Template Library', 'Custom Filters', 'Custom Fields', 'Approval Workflows', 'Version Control']
     },
     {
       id: 'security',
@@ -51,6 +53,16 @@ export const ConfigurationsDrawer: React.FC<ConfigurationsDrawerProps> = ({ isOp
   const toggleSection = (sectionId: string) => {
     setActiveSection(activeSection === sectionId ? null : sectionId);
   };
+
+  const handleItemClick = (sectionId: string, item: string) => {
+    if (item === 'Custom Filters') {
+      setShowCustomFilters(true);
+    }
+  };
+
+  if (showCustomFilters) {
+    return <CustomFiltersView onBack={() => setShowCustomFilters(false)} />;
+  }
 
   return (
     <div className={`fixed bottom-0 left-0 w-80 bg-white border-r border-gray-200 shadow-lg transition-transform duration-300 z-40 ${
@@ -103,6 +115,7 @@ export const ConfigurationsDrawer: React.FC<ConfigurationsDrawerProps> = ({ isOp
                     {section.items.map((item, index) => (
                       <button
                         key={index}
+                        onClick={() => handleItemClick(section.id, item)}
                         className="w-full text-left px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded transition-colors"
                       >
                         {item}
